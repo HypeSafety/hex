@@ -429,7 +429,7 @@ class HexKeyboard : InputMethodService() {
         val modifiers = ControlKeys.modifiers(meta)
         for (m in modifiers) event(KeyEvent.ACTION_DOWN, m, meta)
         event(KeyEvent.ACTION_DOWN, code, meta); event(KeyEvent.ACTION_UP, code, meta)
-        for (m in modifiers.reversed()) event(KeyEvent.ACTION_UP, m, 0)
+        for (m in modifiers.reversed()) event(KeyEvent.ACTION_UP, m, meta)
     }
 
     /** The field's type as Hex last started in it: an app can change it in place (restarting the same box). */

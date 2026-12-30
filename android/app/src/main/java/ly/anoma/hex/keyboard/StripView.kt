@@ -247,7 +247,8 @@ internal class StripView(context: Context, private val ime: HexKeyboard, private
             setPadding(dp(8), 0, dp(8), 0); isFocusable = true; minimumWidth = dp(40)
         }
         idleRow.addView(menuKey, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, -1))
-        if (compact) menuKey.visibility = GONE
+        // Gboard mode (meBoard): no Hex menu key, and no Hex key while idle; the comma held dictates.
+        if (compact || host.look.on) menuKey.visibility = GONE
         clipKeysRow.gravity = Gravity.CENTER_VERTICAL
         listOf(clipCopy, clipPaste, clipHistory).forEach { clipKeysRow.addView(it, LinearLayout.LayoutParams(dp(36), -1)) }
         clipKeysRow.visibility = GONE
@@ -304,7 +305,7 @@ internal class StripView(context: Context, private val ime: HexKeyboard, private
         fun FrameLayout.LayoutParams.ends(hexEnd: Int, otherEnd: Int) = apply {
             marginStart = if (left) hexEnd else otherEnd; marginEnd = if (left) otherEnd else hexEnd
         }
-        idleRow.layoutParams = (idleRow.layoutParams as LayoutParams).ends(side + hexWidth, side)
+        idleRow.layoutParams = (idleRow.layoutParams as LayoutParams).ends(side + (if (host.look.on) 0 else hexWidth), side)
         well.layoutParams = (well.layoutParams as LayoutParams).ends(
             side + hexWidth + cancelWidth - (cancelWidth - pill) / 2 + dp(6), side + px(KeyboardMetrics.GAP / 2))
         cancelKey.layoutParams = (cancelKey.layoutParams as LayoutParams).apply { gravity = edge }.ends(side + hexWidth, 0)
@@ -572,6 +573,7 @@ internal class StripView(context: Context, private val ime: HexKeyboard, private
         well.visibility = if (idle) GONE else VISIBLE
         cancelKey.visibility = if (idle) GONE else VISIBLE
         mark.visibility = if (idle) VISIBLE else GONE
+        hexKey.visibility = if (idle && host.look.on) GONE else VISIBLE
         hexFace.background = if (idle) pressable(android.graphics.Color.TRANSPARENT) else pressable(key)
         well.clipBounds = null
         if (idle || !ValueAnimator.areAnimatorsEnabled()) return

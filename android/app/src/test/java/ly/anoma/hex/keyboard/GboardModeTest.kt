@@ -95,6 +95,44 @@ class GboardModeTest {
         assertEquals(listOf(KeyEvent.KEYCODE_CTRL_LEFT, KeyEvent.KEYCODE_ALT_LEFT), ControlKeys.modifiers(both))
     }
 
+    @Test fun aTappedModifierIsForTheNextKeyOnly() {
+        val ctrl = Modifier()
+        assertFalse(ctrl.on)
+        ctrl.down(); ctrl.up()
+        assertTrue(ctrl.on)
+        ctrl.used()
+        assertFalse(ctrl.on)
+        // A second tap takes it back without a key.
+        ctrl.down(); ctrl.up(); assertTrue(ctrl.on)
+        ctrl.down(); ctrl.up(); assertFalse(ctrl.on)
+    }
+
+    @Test fun aHeldModifierIsForEveryKeyUntilItLifts() {
+        val ctrl = Modifier()
+        ctrl.down()
+        assertTrue(ctrl.on)
+        ctrl.used(); assertTrue(ctrl.on)
+        ctrl.used(); assertTrue(ctrl.on)
+        ctrl.up()
+        // It made its chords while held: lifting leaves nothing armed for a later key.
+        assertFalse(ctrl.on)
+    }
+
+    @Test fun aModifierArmedThenHeldStillChords() {
+        val ctrl = Modifier()
+        ctrl.down(); ctrl.up()
+        ctrl.down(); ctrl.used(); assertTrue(ctrl.on)
+        ctrl.up(); assertFalse(ctrl.on)
+    }
+
+    @Test fun aCancelledModifierIsOff() {
+        val ctrl = Modifier()
+        ctrl.down(); ctrl.cancel(); assertFalse(ctrl.on)
+        ctrl.down(); ctrl.up(); ctrl.cancel(); assertFalse(ctrl.on)
+        ctrl.toggle(); assertTrue(ctrl.on)
+        ctrl.toggle(); assertFalse(ctrl.on)
+    }
+
     @Test fun aChordPressesTheKeyAKeyboardHasForIt() {
         assertEquals(KeyEvent.KEYCODE_C, ControlKeys.keyCode("c"))
         assertEquals(KeyEvent.KEYCODE_C, ControlKeys.keyCode("C"))
@@ -114,7 +152,12 @@ class GboardModeTest {
         assertEquals(ArrowPad.Arrow.Up, ArrowPad.of('k'))
         assertEquals(ArrowPad.Arrow.Right, ArrowPad.of('l'))
         // Every other key keeps what its hold already does.
-        for (c in "abcdefgimnopqrstuvwxyz1;") assertNull(ArrowPad.of(c))
+        assertEquals(ArrowPad.Arrow.Home, ArrowPad.of('a'))
+        assertEquals(ArrowPad.Arrow.End, ArrowPad.of('f'))
+        assertEquals(ArrowPad.Arrow.PageUp, ArrowPad.of('s'))
+        assertEquals(ArrowPad.Arrow.PageDown, ArrowPad.of('d'))
+        for (c in "bcegimnopqrtuvwxyz1;") assertNull(ArrowPad.of(c))
+        assertEquals(8, ArrowPad.Arrow.entries.map { it.symbol }.toSet().size)
     }
 
     @Test fun eachArrowIsItsOwnKey() {
@@ -122,5 +165,15 @@ class GboardModeTest {
         assertEquals(KeyEvent.KEYCODE_DPAD_RIGHT, ArrowPad.Arrow.Right.keyCode)
         assertEquals(KeyEvent.KEYCODE_DPAD_UP, ArrowPad.Arrow.Up.keyCode)
         assertEquals(KeyEvent.KEYCODE_DPAD_DOWN, ArrowPad.Arrow.Down.keyCode)
+        assertEquals(KeyEvent.KEYCODE_MOVE_HOME, ArrowPad.Arrow.Home.keyCode)
+        assertEquals(KeyEvent.KEYCODE_MOVE_END, ArrowPad.Arrow.End.keyCode)
+        assertEquals(KeyEvent.KEYCODE_PAGE_UP, ArrowPad.Arrow.PageUp.keyCode)
+        assertEquals(KeyEvent.KEYCODE_PAGE_DOWN, ArrowPad.Arrow.PageDown.keyCode)
+    }
+
+    @Test fun heldLettersMoveOnAnyScreenWithControlKeys() {
+        assertTrue(GboardLook(on = true, controlKeys = true).moves)
+        assertFalse(GboardLook(on = true, controlKeys = false).moves)
+        assertFalse(GboardLook(on = false, controlKeys = true).moves)
     }
 }

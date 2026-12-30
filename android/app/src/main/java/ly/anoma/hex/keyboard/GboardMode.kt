@@ -39,6 +39,8 @@ internal data class GboardLook(
     /** Whether the control keys show on a screen [widthDp] wide: the option is on and the screen is wide. A narrow
      * screen has no room at its rows' ends and never shows them. */
     fun controlKeys(widthDp: Float): Boolean = on && controlKeys && wide(widthDp)
+    /** Whether held letters move the cursor ([ArrowPad]): with the control keys option, on any screen, wide or not. */
+    val moves: Boolean get() = on && controlKeys
 
     companion object {
         val OFF = GboardLook()
@@ -68,8 +70,28 @@ internal data class GboardLook(
     }
 }
 
-/** The control keys' Ctrl and Alt: tapped, one is armed for the next key, which is sent to the app as a key press with
- * it held (Ctrl then c is Ctrl+C) instead of being typed. */
+/** One of the control keys' modifiers, Ctrl or Alt, which works both ways a keyboard's sticky key does. Tapped, it is
+ * armed for the next key only, and a second tap disarms it. Held, it applies to every key pressed while it is down
+ * and is off again as it lifts. [on] is whether a key pressed now gets it. */
+internal class Modifier {
+    private var held = false
+    private var armed = false
+    private var chorded = false
+    private var wasArmed = false
+    val on: Boolean get() = held || armed
+
+    fun down() { held = true; chorded = false; wasArmed = armed; armed = false }
+    /** Lifted: a hold that made a chord is done, a tap on an armed key disarms it, and a plain tap arms it. */
+    fun up() { if (!held) return; held = false; armed = !chorded && !wasArmed }
+    fun cancel() { held = false; armed = false }
+    /** A key was pressed with this modifier: an armed one is used up, a held one goes on. */
+    fun used() { if (held) chorded = true; armed = false }
+    /** TalkBack's click, which has no hold: armed, or disarmed. */
+    fun toggle() { held = false; armed = !armed }
+}
+
+/** The control keys' Ctrl and Alt: while one is on ([Modifier]) a key is sent to the app as a key press with it held
+ * (Ctrl then c, or c with Ctrl held, is Ctrl+C) instead of being typed. */
 internal object ControlKeys {
     fun meta(ctrl: Boolean, alt: Boolean): Int =
         (if (ctrl) KeyEvent.META_CTRL_ON or KeyEvent.META_CTRL_LEFT_ON else 0) or
@@ -100,13 +122,16 @@ internal object ControlKeys {
     }
 }
 
-/** Gboard mode › Control keys: the arrows are h, j, k and l held, as in vi. Held past the hold delay, one of them moves
- * the cursor its way at once and goes on moving it until the finger lifts, and types no letter. A tap types the letter
- * as always. */
+/** Gboard mode › Control keys: the arrows are h, j, k and l held, as in vi, and a, f, s and d held are Home, End, Page
+ * Up and Page Down. Held past the hold delay, one of them moves the cursor its way at once and goes on moving it until
+ * the finger lifts, and types no letter. A tap types the letter as always. Each key shows its [Arrow.symbol] in its
+ * corner. */
 internal object ArrowPad {
-    enum class Arrow(val keyCode: Int) {
-        Left(KeyEvent.KEYCODE_DPAD_LEFT), Right(KeyEvent.KEYCODE_DPAD_RIGHT),
-        Up(KeyEvent.KEYCODE_DPAD_UP), Down(KeyEvent.KEYCODE_DPAD_DOWN)
+    enum class Arrow(val keyCode: Int, val symbol: String) {
+        Left(KeyEvent.KEYCODE_DPAD_LEFT, "\u2190"), Right(KeyEvent.KEYCODE_DPAD_RIGHT, "\u2192"),
+        Up(KeyEvent.KEYCODE_DPAD_UP, "\u2191"), Down(KeyEvent.KEYCODE_DPAD_DOWN, "\u2193"),
+        Home(KeyEvent.KEYCODE_MOVE_HOME, "\u21E4"), End(KeyEvent.KEYCODE_MOVE_END, "\u21E5"),
+        PageUp(KeyEvent.KEYCODE_PAGE_UP, "\u21DE"), PageDown(KeyEvent.KEYCODE_PAGE_DOWN, "\u21DF")
     }
     /** A direction held repeats after [REPEAT_DELAY_MS], then every [REPEAT_EVERY_MS]. */
     const val REPEAT_DELAY_MS = 350L
@@ -115,6 +140,7 @@ internal object ArrowPad {
     /** The way the key that types [letter] moves the cursor when held, or null for any other key. */
     fun of(letter: Char): Arrow? = when (letter) {
         'h' -> Arrow.Left; 'j' -> Arrow.Down; 'k' -> Arrow.Up; 'l' -> Arrow.Right
+        'a' -> Arrow.Home; 'f' -> Arrow.End; 's' -> Arrow.PageUp; 'd' -> Arrow.PageDown
         else -> null
     }
 }

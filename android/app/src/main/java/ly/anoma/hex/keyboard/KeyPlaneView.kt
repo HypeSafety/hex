@@ -410,11 +410,8 @@ internal class KeyPlaneView(context: Context, private val ime: HexKeyboard, priv
         addView(emojiBottom, LayoutParams(LayoutParams.MATCH_PARENT, rowHeight + bottomExtra))
     }
 
-    /** Gboard's bottom row, in tenths: ?123, comma, emoji, space, period, enter. Labs › Keyboard › Gboard mode
-     * (meBoard) puts the comma beside the period, as a keyboard has them: ?123, emoji, space, comma, period, enter. */
-    private fun gboardBottom() = if (host.look.on) listOf(modeKey to KeyboardMetrics.MODE, emojiKey to KeyboardMetrics.EMOJI,
-            spaceKey to KeyboardMetrics.SPACE, comma to KeyboardMetrics.COMMA, period to KeyboardMetrics.PERIOD, enterKey to KeyboardMetrics.ENTER)
-        else listOf(modeKey to KeyboardMetrics.MODE, comma to KeyboardMetrics.COMMA, emojiKey to KeyboardMetrics.EMOJI,
+    /** Gboard's bottom row, in tenths: ?123, comma, emoji, space, period, enter. */
+    private fun gboardBottom() = listOf(modeKey to KeyboardMetrics.MODE, comma to KeyboardMetrics.COMMA, emojiKey to KeyboardMetrics.EMOJI,
             spaceKey to KeyboardMetrics.SPACE, period to KeyboardMetrics.PERIOD, enterKey to KeyboardMetrics.ENTER)
 
     /** Gboard mode: held on the letters, the comma dictates as the Hex key held does (as SwiftKey layout's). */
@@ -606,7 +603,9 @@ internal class KeyPlaneView(context: Context, private val ime: HexKeyboard, priv
                     letterHolds -> LetterFeedback.letterSymbol(c, topRow = index == 0, currency = currency)
                     else -> null
                 }
-                k.hint(digit?.toString() ?: symbol?.toString())
+                // Gboard mode › Control keys: a key whose hold moves the cursor shows which way, in place of its symbol.
+                fun move() = if (symbols || tab || !host.look.moves) null else ArrowPad.of(c)
+                k.hint(move()?.symbol ?: digit?.toString() ?: symbol?.toString())
                 fun holds() = if (symbols) LetterFeedback.symbolHolds(c, currency)
                     else LetterFeedback.holds(cased(c).single(), page.letterLayout, digit, letterHolds,
                         topRow = index == 0, currency = currency, swiftKey = swift)
@@ -634,7 +633,7 @@ internal class KeyPlaneView(context: Context, private val ime: HexKeyboard, priv
                         } else k.performClick()
                     },
                     done = { touch = null; downText = null },
-                    moves = { if (symbols || splitTotal != null || controls == null) null else ArrowPad.of(c) })
+                    moves = { move() })
                 k
             }.also { at += width }
             if (index == 2) newDeleteKey().let { key -> deleteKey = key; place(row, columns, columns - side, side, spans, twin = false) { key } }
@@ -1449,7 +1448,7 @@ internal class KeyPlaneView(context: Context, private val ime: HexKeyboard, priv
     }
 
     fun cancelGestures() {
-        cancelSwipe(); stopMoving()
+        cancelSwipe(); stopMoving(); controls?.cancel()
         clearCallout(); endSlide(); roll.clear()
         removeCallbacks(repeatDelete); removeCallbacks(holdSpace)
         deleteSlide?.select(0); deleteSlide = null

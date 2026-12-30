@@ -18,9 +18,11 @@ are used.
 
 Two things differ from Gboard on purpose, on every screen:
 
-- The comma sits beside the period, as on a keyboard: `?123`, emoji, space,
-  comma, period, enter.
-- Holding the comma dictates, as holding the Hex key does.
+- Holding the comma dictates, as holding the Hex key does. The comma stays
+  where Gboard has it: `?123`, comma, emoji, space, period, enter.
+- The strip has no Hex key and no Hex menu key, because the comma dictates.
+  While a dictation runs the strip shows its ✓ and ✕ as usual. The Hex menu
+  cannot be opened from the keyboard in this mode.
 
 Options inside Gboard mode, each off by default:
 
@@ -29,11 +31,14 @@ Options inside Gboard mode, each off by default:
   holds control keys. There is no extra row, and the bottom row is the same
   as on a narrow screen. Esc is before q and Tab after p; Ctrl is before a
   and Alt after l. Tap Ctrl or Alt, then a key, to send that chord to the
-  app. Narrow screens never show them.
-- **Arrows on h, j, k, l** (part of the control keys). Holding h, j, k or l
-  moves the cursor left, down, up or right, and repeats until the finger
-  lifts. A tap types the letter as usual. While the control keys show, these
-  four keys do not open their held accents or symbols.
+  app, or hold one down and press the key. Narrow screens never show them.
+- **Movement on held letters** (part of the control keys, but on every
+  screen, folded or unfolded, split or not). Holding h, j, k or
+  l moves the cursor left, down, up or right; holding a, f, s or d sends
+  Home, End, Page Up or Page Down. Each repeats until the finger lifts, and
+  each key shows its arrow in its corner. A tap types the letter as usual.
+  With the option on, these eight keys do not open their held
+  accents or symbols.
 - **Suggestion strip height.** The strip above the keys can be made shorter,
   from 100% down to 50%.
 - **Key height.** Rows can be made shorter or taller, 60% to 140% of the
@@ -49,8 +54,9 @@ height and row spacing match the reference screenshots on both. Not yet tried
 on the phone itself. Find it in Hex › Labs › Keyboard › Gboard mode.
 
 Checked in the emulator: the wide layout, and holding h to move the cursor.
-Not yet checked: j, k and l, Ctrl and Alt chords in a real app, dictating
-from the comma, the three sliders, and light mode.
+Not yet checked: the other held letters, Ctrl and Alt chords in a real app,
+dictating from the comma, the strip without its Hex key, the three sliders,
+and light mode.
 
 Known gaps:
 
@@ -58,13 +64,13 @@ Known gaps:
   colours are a guess to match them.
 - Ctrl and Alt apply to letters, digits, common marks, Esc, Tab and the
   arrows. Space, enter and delete ignore them.
-- The strip does not go below 50%: its Hex key and chips need the room.
+- The strip does not go below 50%: its chips need the room.
 - With Split keyboard when unfolded on, the control keys are hidden.
 
 ## Where the code is
 
 - `keyboard/GboardMode.kt`: the look, its sizes and ranges, chords and the
-  h, j, k, l arrows.
+  held-letter movement.
 - `keyboard/ControlCaps.kt`: the control keys.
 - `GboardModeRows.kt`: the settings rows.
 - Small hooks in `KeyPlaneView`, `KeyboardView`, `KeyboardSize`, `StripView`,
