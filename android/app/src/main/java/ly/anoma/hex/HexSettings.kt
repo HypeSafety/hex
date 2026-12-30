@@ -847,6 +847,9 @@ internal fun HexSettings(setup: Setup, speech: SpeechPreferences, typing: Typing
                                         action = { open(Page.KeyColors) })
                                 }
                                 Rule()
+                                // Labs › Keyboard › Gboard mode (meBoard): off, the keys are Hex's own.
+                                GboardModeRows(typing, revision)
+                                Rule()
                                 Toggle(stringResource(R.string.test_keyboard_on_home), stringResource(R.string.test_keyboard_on_home_detail),
                                     testOnHome) { typing.testKeyboardOnHome = it }
                             }

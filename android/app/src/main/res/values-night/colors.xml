@@ -11,4 +11,9 @@
     <color name="emoji_pressed">#40F5F6F7</color>
     <color name="pressed">#585F69</color>
     <color name="launcher_background">#191C20</color>
+    <!-- Labs › Keyboard › Gboard mode: Gboard's dark keys on a Galaxy Z Fold, read from screenshots. -->
+    <color name="gboard_keyboard">#2A2A2C</color>
+    <color name="gboard_key">#46454A</color>
+    <color name="gboard_function">#3F4660</color>
+    <color name="gboard_pressed">#5F6068</color>
 </resources>

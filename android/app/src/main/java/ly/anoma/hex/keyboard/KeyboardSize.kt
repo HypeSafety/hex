@@ -83,6 +83,9 @@ internal enum class HoldDelay(val key: String, val millis: kotlin.Long) {
  * Keyboard › Height's step, or Labs › Keyboard › Custom height's percent). */
 internal class KeySize private constructor(val share: Float, val rows: RowSize) {
     companion object {
-        fun of(resources: Resources, share: Float) = KeySize(share, KeyboardHeight.scaled(KeyRows.of(resources), share))
+        /** [look]: Labs › Keyboard › Gboard mode's rows on a wide upright screen ([GboardLook.rows]). */
+        fun of(resources: Resources, share: Float, look: GboardLook = GboardLook.OFF) =
+            KeySize(share, KeyboardHeight.scaled(look.rows(KeyRows.of(resources), resources.configuration.screenWidthDp.toFloat(),
+                resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE), share))
     }
 }

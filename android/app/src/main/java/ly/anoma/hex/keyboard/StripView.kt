@@ -47,8 +47,11 @@ internal class StripView(context: Context, private val ime: HexKeyboard, private
     private val quiet = color(R.color.quiet)
     private val key = color(R.color.key)
     private val landscape = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
-    val stripHeight = px(if (landscape) KeyboardMetrics.STRIP_LANDSCAPE else KeyboardMetrics.STRIP)
-    private val centre = px(if (landscape) KeyboardMetrics.STRIP_CENTER_LANDSCAPE else KeyboardMetrics.STRIP_CENTER)
+    // Gboard mode › Suggestion strip height and Text size ([GboardLook]): 1 with the lab off.
+    private val stripShare = host.look.stripShare
+    private val textShare = host.look.textShare
+    val stripHeight = px((if (landscape) KeyboardMetrics.STRIP_LANDSCAPE else KeyboardMetrics.STRIP) * stripShare)
+    private val centre = px((if (landscape) KeyboardMetrics.STRIP_CENTER_LANDSCAPE else KeyboardMetrics.STRIP_CENTER) * stripShare)
     private val side = px(KeyboardMetrics.SIDE)
     private val hexWidth = px(KeyboardMetrics.HEX_KEY)
     private val pill = px(KeyboardMetrics.PILL)
@@ -65,7 +68,7 @@ internal class StripView(context: Context, private val ime: HexKeyboard, private
     // Pinned suggestions may not scroll (Android's inline contract), so they sit at the area's edge.
     private val inlinePinned = LinearLayout(context)
     private val slotViews = List(3) { FrameLayout(context) }
-    private val words = List(3) { Word(context) }
+    private val words = List(3) { Word(context, textShare) }
     private val measurePaint = TextPaint()
     private val dividers = List(2) { View(context) }
     private var offered = arrayOfNulls<String>(3)
@@ -172,7 +175,7 @@ internal class StripView(context: Context, private val ime: HexKeyboard, private
             if (i > 0) slotRow.addView(dividers[i - 1].apply { setBackgroundColor(color(R.color.rule)) },
                 LinearLayout.LayoutParams(maxOf(1, dp(1) / 2 + 1), dp(20)).apply { gravity = Gravity.CENTER_VERTICAL })
             words[i].apply {
-                useInter(450); gravity = Gravity.CENTER; setTextColor(ink); setTextSize(TypedValue.COMPLEX_UNIT_DIP, StripText.SIZE)
+                useInter(450); gravity = Gravity.CENTER; setTextColor(ink); setTextSize(TypedValue.COMPLEX_UNIT_DIP, StripText.SIZE * textShare)
                 maxLines = 1; ellipsize = TextUtils.TruncateAt.END; includeFontPadding = false
                 setPadding(dp(10), 0, dp(10), 0); importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
             }
@@ -274,7 +277,9 @@ internal class StripView(context: Context, private val ime: HexKeyboard, private
             hexFace.isDuplicateParentStateEnabled = true
             addView(hexFace, LayoutParams(pill, pill, Gravity.CENTER))
             mark.setImageResource(R.drawable.hex_mark); mark.imageTintList = ColorStateList.valueOf(ink)
-            addView(mark, LayoutParams(px(KeyboardMetrics.MARK), px(KeyboardMetrics.MARK), Gravity.CENTER))
+            // A shortened strip (Gboard mode) keeps the mark inside it.
+            val markSize = minOf(px(KeyboardMetrics.MARK), stripHeight - dp(2))
+            addView(mark, LayoutParams(markSize, markSize, Gravity.CENTER))
             check.setImageResource(R.drawable.ic_check); check.imageTintList = ColorStateList.valueOf(ink)
             addView(check, LayoutParams(dp(19), dp(19), Gravity.CENTER))
             spinner.indeterminateTintList = ColorStateList.valueOf(ink)
@@ -604,14 +609,14 @@ internal class StripView(context: Context, private val ime: HexKeyboard, private
 
     /** A slot's word: [StripText.SIZE] when it fits, smaller (down to [StripText.MIN]) before the
      * strip ellipsizes it. The slot's width arrives as the measure spec, so nothing waits for layout. */
-    private class Word(context: Context) : TextView(context) {
+    private class Word(context: Context, private val share: Float) : TextView(context) {
         private val measure = TextPaint()
 
         override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
             if (MeasureSpec.getMode(widthMeasureSpec) != MeasureSpec.UNSPECIFIED) {
                 val available = MeasureSpec.getSize(widthMeasureSpec) - compoundPaddingLeft - compoundPaddingRight
                 measure.set(paint)
-                val fitted = fitTextSize(available.toFloat(), StripText.SIZE, StripText.MIN) { sp ->
+                val fitted = fitTextSize(available.toFloat(), StripText.SIZE * share, StripText.MIN * share) { sp ->
                     measure.textSize = dpToPx(sp, resources.displayMetrics)
                     ceil(measure.measureText(text, 0, text.length))
                 }

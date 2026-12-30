@@ -453,4 +453,11 @@
     <string name="quick_hint">请说话，然后点按“完成听写”</string>
     <string name="quick_copied">已复制。请粘贴到你刚才输入的位置。</string>
     <string name="quick_close">关闭</string>
+    <string name="gboard_mode">Gboard 模式</string>
+    <string name="gboard_mode_detail">让按键采用 Gboard 的外观：它的配色、着色的功能键、圆形的 ?123 和回车键，以及宽屏两侧的留白</string>
+    <string name="gboard_control_keys">宽屏模式下的控制键</string>
+    <string name="gboard_control_keys_detail">在宽屏上（展开的折叠屏手机、平板、横放的手机）在最上面两行的两端加入 Esc、Alt、Ctrl 和 Tab，不增加新的一行。先点 Ctrl 或 Alt，再点一个键。按住 h、j、k 或 l 可让光标向左、下、上或右移动。窄屏上从不显示</string>
+    <string name="gboard_strip_height">候选栏高度</string>
+    <string name="gboard_key_height">按键高度</string>
+    <string name="gboard_text_size">文字大小</string>
 </resources>

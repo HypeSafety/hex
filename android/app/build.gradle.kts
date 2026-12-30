@@ -110,7 +110,8 @@ android {
         buildConfigField("String", "FEEDBACK_KEY", "\"$feedbackKey\"")
         // Labs › Diagnostics: Hex Preview and debug builds (below), never the Play release.
         buildConfigField("boolean", "DIAGNOSTICS", "false")
-        ndk { abiFilters += "arm64-v8a" }
+        // meBoard: -PhexAbi=x86_64 builds for an emulator on a PC; phones and every release stay arm64.
+        ndk { abiFilters += providers.gradleProperty("hexAbi").orNull ?: "arm64-v8a" }
         externalNativeBuild.cmake {
             arguments += listOf("-DANDROID_STL=c++_static", "-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON")
             targets += listOf("hexspeech", "hexenglish")

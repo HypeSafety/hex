@@ -487,4 +487,11 @@
     <string name="quick_hint">Говорите, затем нажмите «Завершить диктовку»</string>
     <string name="quick_copied">Скопировано. Вставьте туда, где печатали.</string>
     <string name="quick_close">Закрыть</string>
+    <string name="gboard_mode">Режим Gboard</string>
+    <string name="gboard_mode_detail">Придаёт клавишам вид Gboard: его цвета, тонированные служебные клавиши, круглые ?123 и ввод и отступы по краям широкого экрана</string>
+    <string name="gboard_control_keys">Управляющие клавиши в широком режиме</string>
+    <string name="gboard_control_keys_detail">На широком экране (разложенный складной телефон, планшет, телефон в альбомной ориентации) добавляет Esc, Alt, Ctrl и Tab по краям двух верхних рядов, без отдельного ряда. Нажмите Ctrl или Alt, затем клавишу. Удерживайте h, j, k или l, чтобы двигать курсор влево, вниз, вверх или вправо. На узких экранах они не показываются</string>
+    <string name="gboard_strip_height">Высота строки подсказок</string>
+    <string name="gboard_key_height">Высота клавиш</string>
+    <string name="gboard_text_size">Размер текста</string>
 </resources>

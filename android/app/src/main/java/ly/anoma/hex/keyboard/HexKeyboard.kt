@@ -16,6 +16,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.provider.Settings
 import android.provider.UserDictionary
 import java.util.concurrent.LinkedBlockingQueue
@@ -24,6 +25,7 @@ import java.util.concurrent.TimeUnit
 import android.inputmethodservice.InputMethodService
 import android.util.Size
 import android.util.TypedValue
+import android.view.KeyCharacterMap
 import android.view.KeyEvent
 import android.view.View
 import android.view.ViewConfiguration
@@ -162,6 +164,7 @@ class HexKeyboard : InputMethodService() {
     private val typingChanged = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
         if (key == TypingPreferences.SUGGEST_SWEAR_WORDS) engine.swearWordsChanged()
         if (key == TypingPreferences.KEY_COLORS || key == TypingPreferences.KEY_COLOR) recolor()
+        if (key in TypingPreferences.GBOARD) restyle()
         if (key == TypingPreferences.NUMBER_ROW) engine.numberRowChanged()
         if (key == TypingPreferences.SWIFTKEY_LAYOUT) engine.swiftKeyLayoutChanged()
         if (key == TypingPreferences.COMPACT_GERMAN) engine.compactGermanChanged()
@@ -310,7 +313,7 @@ class HexKeyboard : InputMethodService() {
     private fun matchNavigationBar() {
         val w = window?.window ?: return
         @Suppress("DEPRECATION") // Still the colour Android draws under the IME's back and switcher buttons.
-        w.navigationBarColor = getColor(R.color.keyboard)
+        w.navigationBarColor = getColor(if (feedback.gboardMode) R.color.gboard_keyboard else R.color.keyboard)
         val light = WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
         w.insetsController?.setSystemBarsAppearance(if (resources.getBoolean(R.bool.light_bars)) light else 0, light)
     }
@@ -406,6 +409,29 @@ class HexKeyboard : InputMethodService() {
         viewing = true; watchClipboard()
     }
 
+    /** Labs › Keyboard › Gboard mode or one of its options changed: the keys are built again in the new look, at once
+     * unless a dictation is running; then the next showing has them. */
+    private fun restyle() {
+        val old = view ?: return
+        if ((old.looks(feedback.gboardLook) && old.sized(feedback.heightShare)) || capture.phase != SpeechPhase.Idle) return
+        matchNavigationBar()
+        rebuildView()
+    }
+
+    /** Gboard mode › Control keys: one key pressed and let go in the app, with [meta]'s modifiers held around it, as
+     * a keyboard's Ctrl or Alt chord. The app handles it; Hex types nothing. */
+    internal fun sendKey(code: Int, meta: Int) {
+        val ic = currentInputConnection ?: return
+        val now = SystemClock.uptimeMillis()
+        val flags = KeyEvent.FLAG_SOFT_KEYBOARD or KeyEvent.FLAG_KEEP_TOUCH_MODE
+        fun event(action: Int, key: Int, state: Int) =
+            ic.sendKeyEvent(KeyEvent(now, now, action, key, 0, state, KeyCharacterMap.VIRTUAL_KEYBOARD, 0, flags))
+        val modifiers = ControlKeys.modifiers(meta)
+        for (m in modifiers) event(KeyEvent.ACTION_DOWN, m, meta)
+        event(KeyEvent.ACTION_DOWN, code, meta); event(KeyEvent.ACTION_UP, code, meta)
+        for (m in modifiers.reversed()) event(KeyEvent.ACTION_UP, m, 0)
+    }
+
     /** The field's type as Hex last started in it: an app can change it in place (restarting the same box). */
     private var fieldType = 0 to 0
     private var fieldPackage: String? = null
@@ -454,6 +480,7 @@ class HexKeyboard : InputMethodService() {
         // Settings › Keyboard › Height or Labs › Keyboard › Key colors changed while a dictation ran: the new keys
         // now, before they show. Labs › Keyboard › Hardware keyboard's lab may have changed too: the strip or the keys.
         if (view?.sized(feedback.heightShare) == false || view?.colored(feedback.drawnKeyColor) == false ||
+            view?.looks(feedback.gboardLook) == false ||
             (view != null && view?.compact != hardwareStrip())) setInputView(inputView())
         view?.cancelGestures()
         // Another type in the same box: back to its keys, as a new field opens (configureTyping draws them).

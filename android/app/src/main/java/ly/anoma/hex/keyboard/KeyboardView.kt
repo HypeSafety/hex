@@ -16,12 +16,14 @@ import ly.anoma.hex.typing.Suggestion
 /** The keyboard's root view: the strip, then the keys or the Hex menu in their place. [compact] is Labs › Keyboard ›
  * Hardware keyboard: the strip alone, the keys left out, while a Bluetooth or USB keyboard is attached. */
 internal class KeyboardView(context: Context, private val ime: HexKeyboard, val compact: Boolean = false) : LinearLayout(context), KeyboardSurface {
+    /** Labs › Keyboard › Gboard mode and its options as these keys were built: another look builds a new view. */
+    val look = ime.feedback.gboardLook
     /** Labs › Keyboard › Key colors as these keys were built: another choice builds a new view. */
-    val paints = KeyPaints(context, ime.feedback.drawnKeyColor)
+    val paints = KeyPaints(context, ime.feedback.drawnKeyColor, look.on)
     private val feedback = LetterFeedback(this, paints)
     /** The rows' height these keys were built at (Settings › Keyboard › Height, or Labs › Keyboard › Custom height,
      * on this screen). */
-    private val size = KeySize.of(resources, ime.feedback.heightShare)
+    private val size = KeySize.of(resources, ime.feedback.heightShare, look)
     private val strip = StripView(context, ime, this, compact)
     private val keys = KeyPlaneView(context, ime, this, feedback, size)
     private val menu: SpeechMenu
@@ -46,7 +48,7 @@ internal class KeyboardView(context: Context, private val ime: HexKeyboard, val 
             }
             insets
         }
-        setBackgroundColor(context.getColor(R.color.keyboard))
+        setBackgroundColor(paints.board)
         addView(strip, LayoutParams(LayoutParams.MATCH_PARENT, strip.stripHeight))
         addView(keys, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
         if (compact) keys.visibility = GONE
@@ -59,6 +61,7 @@ internal class KeyboardView(context: Context, private val ime: HexKeyboard, val 
     /** Whether these keys are still the size Settings asks for: a new height needs a new view. */
     fun sized(share: Float) = size.share == share
     fun colored(color: KeyColor) = paints.color == color
+    fun looks(look: GboardLook) = this.look == look
 
     override fun showPage(page: KeyboardPage) {
         keys.showPage(page)

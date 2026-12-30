@@ -470,4 +470,11 @@
     <string name="quick_hint">Sprich und tippe dann auf „Diktat beenden“</string>
     <string name="quick_copied">Kopiert. Füge es dort ein, wo du getippt hast.</string>
     <string name="quick_close">Schließen</string>
+    <string name="gboard_mode">Gboard-Modus</string>
+    <string name="gboard_mode_detail">Gibt den Tasten das Aussehen von Gboard: seine Farben, getönte Sondertasten, runde ?123- und Eingabetaste und Abstand an den Seiten eines breiten Bildschirms</string>
+    <string name="gboard_control_keys">Steuertasten im breiten Modus</string>
+    <string name="gboard_control_keys_detail">Fügt auf einem breiten Bildschirm (aufgeklapptes Foldable, Tablet, Telefon im Querformat) Esc, Alt, Strg und Tab an den Enden der oberen zwei Zeilen hinzu, ohne zusätzliche Zeile. Tippe auf Strg oder Alt, dann auf eine Taste. Halte h, j, k oder l, um den Cursor nach links, unten, oben oder rechts zu bewegen. Auf schmalen Bildschirmen erscheinen sie nie</string>
+    <string name="gboard_strip_height">Höhe der Vorschlagsleiste</string>
+    <string name="gboard_key_height">Tastenhöhe</string>
+    <string name="gboard_text_size">Textgröße</string>
 </resources>

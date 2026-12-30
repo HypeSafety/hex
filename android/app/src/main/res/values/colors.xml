@@ -11,4 +11,9 @@
     <color name="emoji_pressed">#33191C20</color>
     <color name="pressed">#B7BDC6</color>
     <color name="launcher_background">#191C20</color>
+    <!-- Labs › Keyboard › Gboard mode. Light is chosen to match the dark set, which is measured. -->
+    <color name="gboard_keyboard">#EDEEF2</color>
+    <color name="gboard_key">#FFFFFF</color>
+    <color name="gboard_function">#C9D2EC</color>
+    <color name="gboard_pressed">#B4BACB</color>
 </resources>

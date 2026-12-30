@@ -146,4 +146,10 @@
     <!-- Hex's settings › Keyboard. -->
     <string name="settings_auto_capitalisation">Auto-capitalisation</string>
     <string name="settings_auto_capitalisation_detail">Capitalises the start of sentences</string>
+    <string name="keyboard_escape">Escape</string>
+    <string name="keyboard_control">Control</string>
+    <string name="keyboard_alt">Alt</string>
+    <string name="keyboard_escape_label" translatable="false">Esc</string>
+    <string name="keyboard_control_label" translatable="false">Ctrl</string>
+    <string name="keyboard_alt_label" translatable="false">Alt</string>
 </resources>

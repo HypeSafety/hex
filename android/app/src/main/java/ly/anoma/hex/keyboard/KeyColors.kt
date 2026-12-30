@@ -60,12 +60,15 @@ internal class KeyColorSet(val darkLabels: Boolean = false, keyFill: Int, keyPre
 }
 
 /** What the keys are drawn with: a theme's colours, or Automatic's own (the resources, light or dark with the phone). */
-internal class KeyPaints(context: Context, val color: KeyColor) {
+internal class KeyPaints(context: Context, val color: KeyColor, val gboard: Boolean = false) {
     private val set = color.keys
-    val key = set?.keyFill ?: context.getColor(R.color.key)
-    /** Shift, delete, ?123, enter and the other special keys: one colour with the letters under a theme, as on iPhone. */
-    val modifier = set?.keyFill ?: context.getColor(R.color.modifier)
-    val pressed = set?.keyPressedFill ?: context.getColor(R.color.pressed)
+    /** Behind the keys and the strip: Gboard's own with Labs › Keyboard › Gboard mode, under any key theme. */
+    val board = context.getColor(if (gboard) R.color.gboard_keyboard else R.color.keyboard)
+    val key = set?.keyFill ?: context.getColor(if (gboard) R.color.gboard_key else R.color.key)
+    /** Shift, delete, ?123, enter and the other special keys: one colour with the letters under a theme, as on iPhone.
+     * Gboard mode tints them, as Gboard does. */
+    val modifier = set?.keyFill ?: context.getColor(if (gboard) R.color.gboard_function else R.color.modifier)
+    val pressed = set?.keyPressedFill ?: context.getColor(if (gboard) R.color.gboard_pressed else R.color.pressed)
     val ink = set?.ink ?: context.getColor(R.color.ink)
     val quiet = set?.quiet ?: context.getColor(R.color.quiet)
     val popup = set?.bubbleFill ?: context.getColor(R.color.sheet)

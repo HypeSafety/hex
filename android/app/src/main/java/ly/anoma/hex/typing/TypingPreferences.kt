@@ -6,6 +6,7 @@ import java.security.MessageDigest
 import java.util.Base64
 import java.util.Locale
 import ly.anoma.hex.keyboard.CustomHeight
+import ly.anoma.hex.keyboard.GboardLook
 import ly.anoma.hex.keyboard.HardwareShortcut
 import ly.anoma.hex.keyboard.HeldDeleteWords
 import ly.anoma.hex.keyboard.HoldDelay
@@ -315,7 +316,34 @@ internal class TypingPreferences(private val prefs: SharedPreferences) {
         get() = CustomHeight.clamp(prefs.getInt(CUSTOM_HEIGHT_PERCENT, height.percent))
         set(value) { prefs.edit().putInt(CUSTOM_HEIGHT_PERCENT, CustomHeight.clamp(value)).apply() }
     /** The rows' step as a share of Normal's: [height]'s, or the slider's with the lab on. */
-    val heightShare: Float get() = if (customHeight) customHeightPercent / 100f else height.share
+    val heightShare: Float get() = (if (customHeight) customHeightPercent / 100f else height.share) *
+        (if (gboardMode) gboardKeyHeightPercent / 100f else 1f)
+    /** Labs › Keyboard › Gboard mode (meBoard): the keys in Gboard's look ([GboardLook]). Off by default; off, none of
+     * its options below is read. */
+    var gboardMode: Boolean
+        get() = prefs.getBoolean(GBOARD_MODE, false)
+        set(value) { prefs.edit().putBoolean(GBOARD_MODE, value).apply() }
+    /** Gboard mode › Control keys in wide mode: Esc, Alt, Ctrl and Tab at the ends of a wide screen's rows, and h, j,
+     * k and l held as the arrows. */
+    var gboardControlKeys: Boolean
+        get() = prefs.getBoolean(GBOARD_CONTROL_KEYS, false)
+        set(value) { prefs.edit().putBoolean(GBOARD_CONTROL_KEYS, value).apply() }
+    /** Gboard mode › Suggestion strip height, [GboardLook.STRIP_MIN]–100% of the strip's own. */
+    var gboardStripPercent: Int
+        get() = GboardLook.clampStrip(prefs.getInt(GBOARD_STRIP_PERCENT, 100))
+        set(value) { prefs.edit().putInt(GBOARD_STRIP_PERCENT, GboardLook.clampStrip(value)).apply() }
+    /** Gboard mode › Key height, [GboardLook.KEY_HEIGHT_MIN]–[GboardLook.KEY_HEIGHT_MAX]% of the height the keys
+     * would otherwise have (Settings › Keyboard › Height, or Custom height). */
+    var gboardKeyHeightPercent: Int
+        get() = GboardLook.clampKeyHeight(prefs.getInt(GBOARD_KEY_HEIGHT_PERCENT, 100))
+        set(value) { prefs.edit().putInt(GBOARD_KEY_HEIGHT_PERCENT, GboardLook.clampKeyHeight(value)).apply() }
+    /** Gboard mode › Text size, [GboardLook.TEXT_MIN]–100% of the key labels' and the strip's words' own. */
+    var gboardTextPercent: Int
+        get() = GboardLook.clampText(prefs.getInt(GBOARD_TEXT_PERCENT, 100))
+        set(value) { prefs.edit().putInt(GBOARD_TEXT_PERCENT, GboardLook.clampText(value)).apply() }
+    /** The look the keys are drawn in: Gboard mode's with its options while the lab is on, else Hex's own. */
+    val gboardLook: GboardLook get() = if (!gboardMode) GboardLook.OFF else
+        GboardLook(true, gboardControlKeys, gboardStripPercent, gboardTextPercent)
     /** Labs › Keyboard › Hold delay: Default (today's timing) until another step is chosen. */
     var holdDelay: HoldDelay
         get() = HoldDelay.of(prefs.getString(HOLD_DELAY, null))
@@ -440,5 +468,13 @@ internal class TypingPreferences(private val prefs: SharedPreferences) {
         const val HARDWARE_SHORTCUT = "hardwareShortcut"
         const val HARDWARE_SHORTCUT_HOLD = "hardwareShortcutHold"
         const val TEST_KEYBOARD_ON_HOME = "testKeyboardOnHome"
+        const val GBOARD_MODE = "gboardMode"
+        const val GBOARD_CONTROL_KEYS = "gboardControlKeys"
+        const val GBOARD_STRIP_PERCENT = "gboardStripPercent"
+        const val GBOARD_KEY_HEIGHT_PERCENT = "gboardKeyHeightPercent"
+        const val GBOARD_TEXT_PERCENT = "gboardTextPercent"
+        /** Every Gboard mode setting: a change to one builds the keys again. */
+        val GBOARD = setOf(GBOARD_MODE, GBOARD_CONTROL_KEYS, GBOARD_STRIP_PERCENT, GBOARD_KEY_HEIGHT_PERCENT,
+            GBOARD_TEXT_PERCENT)
     }
 }

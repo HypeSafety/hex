@@ -41,7 +41,7 @@ internal class KeyCap(context: Context, fill: Int, private val paints: KeyPaints
     var longClickLabel: String? = null
     private var downAt = 0L
     private var liftAt = 0L
-    private companion object { const val ICON_SCALE = 1.15f }
+    private companion object { const val ICON_SCALE = 1.15f; const val PILL_CORNER = 100f }
     init {
         contentDescription = description
         // The key click below replaces View's own, which would sound again as performClick runs on lifting.
@@ -51,9 +51,19 @@ internal class KeyCap(context: Context, fill: Int, private val paints: KeyPaints
         fill(fill)
         addView(face, LayoutParams(-1, -1))
     }
+    private var filled = fill
+    private var filledPressed = paints.pressed
+    /** Labs › Keyboard › Gboard mode: the keycap's ends are round, as Gboard's ?123 and enter are. */
+    var pill = false
+        set(value) { if (field != value) { field = value; fill(filled, filledPressed) } }
+    /** Gboard mode › Text size: the label drawn at this share of its size. */
+    var labelScale = 1f
+        set(value) { if (field != value) { field = value; requestLayout() } }
     /** The keycap's colour, and its colour pressed: enter takes a theme's action colour in an action field. */
     fun fill(fill: Int, pressed: Int = paints.pressed) {
-        fun shape(c: Int) = GradientDrawable().apply { cornerRadius = KeyboardMetrics.CORNER * resources.displayMetrics.density; setColor(c) }
+        filled = fill; filledPressed = pressed
+        val radius = (if (pill) PILL_CORNER else KeyboardMetrics.CORNER) * resources.displayMetrics.density
+        fun shape(c: Int) = GradientDrawable().apply { cornerRadius = radius; setColor(c) }
         face.background = StateListDrawable().apply {
             addState(intArrayOf(android.R.attr.state_pressed), shape(pressed))
             addState(intArrayOf(), shape(fill))
@@ -117,7 +127,7 @@ internal class KeyCap(context: Context, fill: Int, private val paints: KeyPaints
         if (width <= 0 || height <= 0) return
         val label = label
         val shown = hint?.takeIf { it.visibility == VISIBLE }
-        val sizes = KeyLabels.sizes(width.toFloat(), height.toFloat(), resources.displayMetrics.density, labelBase, labelSize,
+        val sizes = KeyLabels.sizes(width.toFloat(), height.toFloat(), resources.displayMetrics.density, labelBase, labelSize * labelScale,
             label?.let { shape(it, it.text?.toString().orEmpty()) }, shown?.let { shape(it, it.text?.toString().orEmpty()) })
         if (label != null && label.textSize != sizes.label) label.setTextSize(TypedValue.COMPLEX_UNIT_PX, sizes.label)
         shown?.let { h ->
@@ -162,7 +172,7 @@ internal class KeyCap(context: Context, fill: Int, private val paints: KeyPaints
 /** Builds keys with the keyboard's colours and haptics setting. */
 internal class KeyCaps(private val context: Context, val paints: KeyPaints, private val labelBase: Float,
                        private val haptics: () -> Boolean, private val clickPercent: () -> Int? = { null },
-                       private val vibrationPercent: () -> Int? = { null }) {
+                       private val vibrationPercent: () -> Int? = { null }, private val labelScale: Float = 1f) {
     private fun dp(value: Int) = (value * context.resources.displayMetrics.density).roundToInt()
     val ink = paints.ink
     val key = paints.key
@@ -172,7 +182,7 @@ internal class KeyCaps(private val context: Context, val paints: KeyPaints, priv
      * is in dp at that keycap: the drawn size follows each key's own ([KeyLabels]). */
     fun cap(s: String, desc: String, fill: Int = key, size: Float = 26f, click: () -> Unit): KeyCap {
         val c = KeyCap(context, fill, paints, desc, haptics, clickPercent, vibrationPercent, click)
-        c.labelSize = size; c.labelBase = labelBase
+        c.labelSize = size; c.labelBase = labelBase; c.labelScale = labelScale
         c.label = TextView(context).apply {
             text = s; useInter(if (size >= 20f) 400 else 500)
             gravity = Gravity.CENTER; includeFontPadding = false

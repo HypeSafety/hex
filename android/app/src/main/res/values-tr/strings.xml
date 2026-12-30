@@ -464,4 +464,11 @@
     <string name="quick_hint">Konuşun, sonra Dikteyi bitir\'e dokunun</string>
     <string name="quick_copied">Kopyalandı. Yazdığınız yere yapıştırın.</string>
     <string name="quick_close">Kapat</string>
+    <string name="gboard_mode">Gboard modu</string>
+    <string name="gboard_mode_detail">Tuşlara Gboard görünümü verir: renkleri, renkli özel tuşlar, yuvarlak ?123 ve enter ve geniş ekranın kenarlarında boşluk</string>
+    <string name="gboard_control_keys">Geniş modda kontrol tuşları</string>
+    <string name="gboard_control_keys_detail">Geniş ekranda (açılmış katlanabilir telefon, tablet, yan çevrilmiş telefon) üstteki iki satırın uçlarına Esc, Alt, Ctrl ve Tab ekler; fazladan satır yoktur. Ctrl veya Alt’a, sonra bir tuşa dokun. İmleci sola, aşağı, yukarı veya sağa taşımak için h, j, k veya l tuşunu basılı tut. Dar ekranlarda hiç gösterilmezler</string>
+    <string name="gboard_strip_height">Öneri şeridi yüksekliği</string>
+    <string name="gboard_key_height">Tuş yüksekliği</string>
+    <string name="gboard_text_size">Metin boyutu</string>
 </resources>
